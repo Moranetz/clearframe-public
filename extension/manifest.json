@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "ClearFrame",
+  "version": "1.0.0",
+  "description": "See through the frame. ClearFrame strips the manipulation from news and shows you what each side is actually arguing — then finds where they secretly agree.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["https://api.anthropic.com/*"],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -56,7 +56,10 @@ function renderEmpty() {
 
 function renderResult(r) {
   const ml = r.manipulation_layer || {};
-  const score = ml.score || 0;
+  // Coerce to a number: `score` is interpolated into innerHTML unescaped below,
+  // and the analyzed text is attacker-controlled (any page), so a non-numeric
+  // value from the model would be a stored-XSS sink in this privileged popup.
+  const score = Number(ml.score) || 0;
   const techs = ml.techniques || [];
   const sa = r.side_a || {};
   const sb = r.side_b || {};

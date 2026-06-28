@@ -7,9 +7,19 @@ import { useState, useRef, useEffect } from "react";
 */
 
 // ── API ──
+function cfApiKey() { try { return (localStorage.getItem("cf_anthropic_key") || "").trim(); } catch { return ""; } }
+function cfEnsureKey() {
+  if (cfApiKey()) return cfApiKey();
+  const k = (typeof window !== "undefined" && window.prompt("Paste your Anthropic API key to run live analysis. It stays in your browser and is sent only to Anthropic.")) || "";
+  if (k.trim()) { try { localStorage.setItem("cf_anthropic_key", k.trim()); } catch {} }
+  return cfApiKey();
+}
+
 async function callAPI(prompt, text) {
+  const key = cfApiKey();
+  if (!key) { const e = new Error("NO_API_KEY"); e.code = "NO_API_KEY"; throw e; }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
     body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000,
       messages: [{ role: "user", content: `${prompt}\n\nTEXT:\n${text.slice(0, 5000)}` }] }),
   });
@@ -247,13 +257,19 @@ export default function App() {
       return;
     }
 
+    if (!cfEnsureKey()) {
+      setErr("Add your Anthropic API key to decode your own text — or try a preset example below.");
+      setTx(null); setLd(false); return;
+    }
     try {
       const result = await callAPI(TRANSLATE_PROMPT, t);
       setTx(result);
     } catch (e) {
       console.error(e);
-      setErr("Analysis failed. Try one of the preset examples.");
-      setTx(PRESET_TRANSLATIONS.default);
+      setErr(e.code === "NO_API_KEY"
+        ? "Add your Anthropic API key to decode your own text — or try a preset example below."
+        : "Decode failed — check your API key or connection, or try a preset example.");
+      setTx(null);
     }
     setLd(false);
   };
@@ -270,13 +286,19 @@ export default function App() {
       return;
     }
 
+    if (!cfEnsureKey()) {
+      setErr("Add your Anthropic API key to analyze your own text — or try a preset example below.");
+      setAn(null); setLd(false); return;
+    }
     try {
       const result = await callAPI(ANALYSIS_PROMPT, t);
       setAn(result);
     } catch (e) {
       console.error(e);
-      setErr("Analysis failed — try one of the preset examples, or check your connection.");
-      setAn(PRESET_ANALYSIS.default);
+      setErr(e.code === "NO_API_KEY"
+        ? "Add your Anthropic API key to analyze your own text — or try a preset example below."
+        : "Analysis failed — check your API key or connection, or try a preset example.");
+      setAn(null);
     }
     setLd(false);
   };

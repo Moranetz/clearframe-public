@@ -10,7 +10,7 @@ import { useState, useRef, useEffect } from "react";
 async function callAPI(prompt, text) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000,
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 16000,
       messages: [{ role: "user", content: `${prompt}\n\nTEXT:\n${text.slice(0, 5000)}` }] }),
   });
   const d = await r.json();

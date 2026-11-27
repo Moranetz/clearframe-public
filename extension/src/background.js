@@ -5,7 +5,7 @@ const CLEARFRAME_PROMPT = `You are ClearFrame — a rhetoric equalizer. Your job
 
 You are NOT a bias rater. You don't label things "left" or "right." You treat BOTH sides as adults using persuasion tactics, and you show the reader what's real underneath.
 
-Analyze the following text. Return ONLY valid JSON (no markdown, no backticks):
+Analyze the following text. Return JSON in this shape:
 
 {
   "headline_rewrite": "Rewrite the article's headline/thesis without any manipulation techniques. Just the factual claim. If the original is 'SHOCKING: Elites destroy middle class while media stays silent' rewrite it as 'New policy may shift tax burden — effects debated by economists.'",
@@ -55,41 +55,94 @@ RULES:
 - If the text isn't about a two-sided debate (e.g., it's a product review), adapt: side_a is the article's claim, side_b is the most reasonable counter, common_ground is what both would agree on.
 - Write for someone who reads at a high school level but thinks at a graduate level. Clear language, sophisticated ideas.`;
 
+// Structured output: the API guarantees the reply parses and matches this shape,
+// so the old "strip ```json fences and hope" parse is gone.
+const STR = { type: "string" };
+const SIDE = {
+  type: "object",
+  properties: { label: STR, steelman: STR, what_they_get_right: STR, what_they_leave_out: STR },
+  required: ["label", "steelman", "what_they_get_right", "what_they_leave_out"],
+  additionalProperties: false,
+};
+const RESULT_SCHEMA = {
+  type: "object",
+  properties: {
+    headline_rewrite: STR,
+    manipulation_layer: {
+      type: "object",
+      properties: {
+        score: { type: "integer" },
+        label: { type: "string", enum: ["Clean", "Light", "Moderate", "Heavy", "Saturated"] },
+        techniques: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { name: STR, original: STR, stripped: STR, effect: STR },
+            required: ["name", "original", "stripped", "effect"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["score", "label", "techniques"],
+      additionalProperties: false,
+    },
+    side_a: SIDE,
+    side_b: SIDE,
+    common_ground: STR,
+    what_to_ask: { type: "array", items: STR },
+    clearframe_summary: STR,
+  },
+  required: ["headline_rewrite", "manipulation_layer", "side_a", "side_b",
+             "common_ground", "what_to_ask", "clearframe_summary"],
+  additionalProperties: false,
+};
+
+// Raw fetch, no SDK: this is an unpacked extension with no build step to bundle one.
 async function analyzeText(text, apiKey) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
+      "anthropic-version": "2026-10-21",
       "anthropic-dangerous-direct-browser-access": "true"
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 1000,
+      // claude-sonnet-4-20250514 was retired on 2026-06-15; every call to it fails.
+      model: "claude-sonnet-5-5",
+      // 1000 was too small for this schema: long replies were cut off mid-JSON.
+      max_tokens: 16000,
+      output_config: { format: { type: "json_schema", schema: RESULT_SCHEMA } },
       messages: [{ role: "user", content: `${CLEARFRAME_PROMPT}\n\nTEXT:\n${text.slice(0, 5000)}` }],
     }),
   });
 
   if (!res.ok) throw new Error(`API ${res.status}`);
   const data = await res.json();
-  const raw = (data.content || []).map(b => b.text || "").join("");
-  return JSON.parse(raw.replace(/```json|```/g, "").trim());
+  if (data.stop_reason === "refusal") throw new Error("The model declined to analyze this page.");
+  if (data.stop_reason === "max_tokens") throw new Error("The analysis was cut off. Try a shorter selection.");
+  const raw = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return JSON.parse(raw);
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "ANALYZE") {
+    // Sent by the popup when the user asks for an analysis. Pages are never
+    // sent on their own: the content script used to post every page the user
+    // opened (mail, banking, anything over 150 characters) to the API.
+    const tabId = msg.tabId ?? sender.tab?.id;
     chrome.storage.local.get(["apiKey"], async (store) => {
       if (!store.apiKey) { sendResponse({ error: "NO_KEY" }); return; }
       try {
         const result = await analyzeText(msg.text, store.apiKey);
         const score = result.manipulation_layer?.score || 0;
         const color = score > 65 ? "#b91c1c" : score > 35 ? "#a16207" : score > 10 ? "#1d4ed8" : "#15803d";
-        if (sender.tab?.id) {
-          chrome.action.setBadgeText({ text: score > 10 ? String(score) : "", tabId: sender.tab.id });
-          chrome.action.setBadgeBackgroundColor({ color, tabId: sender.tab.id });
+        if (tabId != null) {
+          chrome.action.setBadgeText({ text: score > 10 ? String(score) : "", tabId });
+          chrome.action.setBadgeBackgroundColor({ color, tabId });
+          chrome.storage.session.set({ [`cf_${tabId}`]: result });
+          chrome.tabs.sendMessage(tabId, { type: "CF_RESULT", result }).catch(() => {});
         }
-        chrome.storage.session.set({ [`cf_${sender.tab?.id}`]: result });
         sendResponse({ result });
       } catch (e) { sendResponse({ error: e.message }); }
     });

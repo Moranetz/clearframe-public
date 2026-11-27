@@ -3,7 +3,7 @@
   "name": "ClearFrame",
   "version": "1.0.0",
   "description": "See through the frame. ClearFrame strips the manipulation from news and shows you what each side is actually arguing — then finds where they secretly agree.",
-  "permissions": ["activeTab", "storage"],
+  "permissions": ["activeTab", "storage", "scripting"],
   "host_permissions": ["https://api.anthropic.com/*"],
   "action": {
     "default_popup": "src/popup.html",

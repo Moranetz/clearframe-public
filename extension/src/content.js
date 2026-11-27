@@ -3,20 +3,7 @@
   "use strict";
   if (!location.protocol.startsWith("http")) return;
 
-  let analyzed = false;
   let bubble = null;
-
-  function extractContent() {
-    const article = document.querySelector("article");
-    if (article && article.innerText.length > 200) return article.innerText;
-    const selectors = ['[role="main"]', '.post-content', '.article-body', '.entry-content', '.story-body', 'main', '[data-testid="tweetText"]'];
-    for (const sel of selectors) {
-      const el = document.querySelector(sel);
-      if (el && el.innerText.length > 200) return el.innerText;
-    }
-    const paras = Array.from(document.querySelectorAll("p")).map(p => p.innerText.trim()).filter(t => t.length > 30);
-    return paras.length >= 2 ? paras.join("\n\n") : null;
-  }
 
   function createBubble() {
     if (bubble) return;
@@ -53,21 +40,12 @@
     }
   }
 
-  function analyze() {
-    if (analyzed) return;
-    analyzed = true;
-    const content = extractContent();
-    if (!content || content.length < 150) return;
+  // The page is analyzed only when the user clicks the toolbar icon. The popup
+  // reads the text and asks the background worker; the result comes back here
+  // so the on-page badge can show it.
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg.type !== "CF_RESULT" || !msg.result) return;
     createBubble();
-    chrome.runtime.sendMessage({ type: "ANALYZE", text: content }, (res) => {
-      if (chrome.runtime.lastError || res?.error) {
-        if (bubble) bubble.querySelector("#cf-label").textContent = "Set up ClearFrame →";
-        return;
-      }
-      if (res?.result) updateBubble(res.result);
-    });
-  }
-
-  if (document.readyState === "complete") setTimeout(analyze, 1500);
-  else window.addEventListener("load", () => setTimeout(analyze, 1500));
+    updateBubble(msg.result);
+  });
 })();

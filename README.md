@@ -33,7 +33,7 @@ The reply is requested as structured output against a fixed JSON schema, so it a
 
 ## The site
 
-`src/App.jsx` is a single React component. It calls the Messages API without an API key, so it works only where the host adds credentials to that request, such as a Claude artifact. Deployed as a plain static site, its analysis calls fail. To run it elsewhere, put the API call behind a server that holds the key.
+`src/App.jsx` is a single React component. The preset examples work without a key. To analyze your own text, it asks for an Anthropic API key the first time, keeps it in that browser's local storage and sends it only to `api.anthropic.com`. If you host this for other people, put the API call behind a server that holds the key instead.
 
 To build it:
 

@@ -88,7 +88,8 @@ function renderEmpty() {
 
 function renderResult(r) {
   const ml = r.manipulation_layer || {};
-  const score = ml.score || 0;
+  // Goes into the page markup below, so it must be a number whatever the model returns.
+  const score = Math.max(0, Math.min(100, Number(ml.score) || 0));
   const techs = ml.techniques || [];
   const sa = r.side_a || {};
   const sb = r.side_b || {};

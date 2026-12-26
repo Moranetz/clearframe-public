@@ -2,7 +2,7 @@
 
 **Every headline is engineered. See how.**
 
-ClearFrame reads an article and names the persuasion techniques in it, each one quoted from the text and rewritten without the technique. It then states the strongest version of each side's argument without party labels and says what the two sides agree on.
+ClearFrame reads an article and names the persuasion techniques in it, each one quoted from the text and rewritten without the technique. It then states the strongest version of each side's argument without party labels and says what the two sides agree on, or that they don't.
 
 ## What's in this repo
 

@@ -37,7 +37,7 @@ Analyze the following text. Return JSON in this shape:
     "what_they_leave_out": "1 sentence"
   },
 
-  "common_ground": "1-3 sentences describing what both sides actually agree on when you strip the rhetoric. This is the most important part. There is ALWAYS common ground — find it. e.g., 'Both sides want economic stability for working families. They disagree on mechanism, not goal.'",
+  "common_ground": "1-3 sentences describing what both sides actually agree on when you strip the rhetoric. If the text shows no real agreement, write 'No real common ground in this text' and say why in one sentence. When there is some, name it exactly, e.g., 'Both sides want economic stability for working families. They disagree on mechanism, not goal.'",
 
   "what_to_ask": [
     "A question the reader should ask before forming an opinion",

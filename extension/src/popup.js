@@ -156,7 +156,7 @@ function renderResult(r) {
     <!-- Common ground -->
     ${r.common_ground ? `
       <div class="sec">
-        <div class="sec-label">Where they secretly agree</div>
+        <div class="sec-label">Where they agree</div>
         <div class="cg-box">
           <div class="cg-text">${esc(r.common_ground)}</div>
         </div>

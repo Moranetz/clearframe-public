@@ -1,8 +1,12 @@
 # ClearFrame
 
-**Every headline is engineered. See how.**
+Ask for common ground and you'll be handed some, whether or not it was there.
 
-ClearFrame reads an article and names the persuasion techniques in it, each one quoted from the text and rewritten without the technique. It then states the strongest version of each side's argument without party labels and says what the two sides agree on, or that they don't.
+ClearFrame takes an article and separates what it says from how it pushes. It quotes the persuasive lines, rewrites them plainly, and gives the strongest version of each side without calling anyone left or right. The sample piece ends with "Share this before it gets taken down", and the tool explains what that line is for.
+
+The last step was to find what both sides agree on. My instructions to the AI said there is always common ground and to go and find it. An obedient model will do that, and the result would read as insight. I've changed the wording so it can say there's no real agreement in the text.
+
+That's the awkward part of a tool against persuasion: it hands you a calm, neutral summary, and calm summaries are persuasive too. So treat its reading as one more article. It uses your own AI key, and the extension reads a page only when you click it.
 
 ## What's in this repo
 
@@ -12,10 +16,6 @@ extension/           Chrome extension (Manifest V3)
 research/            BIA Framework research paper (.docx)
 test/                Extension tests (Node, no API key needed)
 ```
-
-## The thesis
-
-Bias raters label a source left or right. ClearFrame shows the reader how a piece is persuading them, technique by technique, with the sentence that does it. Both positions are then steelmanned under neutral labels, and the specific common ground is stated.
 
 ## Built on
 

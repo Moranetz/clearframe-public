@@ -31,7 +31,9 @@ const GOOD = {
 function loadBackground(reply) {
   const chrome = chromeStub(); const calls = [];
   const fetch = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, json: async () => reply }; };
-  vm.runInNewContext(src("background.js"), { chrome, fetch, console });
+  const ctx = vm.createContext({ chrome, fetch, console });
+  ctx.importScripts = (f) => vm.runInContext(src(f), ctx);
+  vm.runInContext(src("background.js"), ctx);
   const analyze = (msg) => new Promise((res) => chrome.listeners[0](msg, {}, res));
   return { chrome, calls, analyze };
 }
@@ -83,4 +85,37 @@ test("manifest grants the scripting permission the popup uses", () => {
   const m = JSON.parse(readFileSync(new URL("../extension/manifest.json", import.meta.url), "utf8"));
   assert.ok(m.permissions.includes("scripting"));
   assert.match(src("popup.js"), /chrome\.scripting\.executeScript/);
+});
+
+const technique = (original) => ({ name: "n", original, stripped: "s", effect: "e" });
+
+test("a quote is marked when its words are not on the page", async () => {
+  const reply = { ...GOOD, manipulation_layer: { ...GOOD.manipulation_layer, techniques: [technique("Don't wait"), technique("Act … today"), technique("the coastal elites")] } };
+  const { analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(reply) }] });
+  const text = "Don\u2019t  wait. Act now, act\ntoday. " + "x".repeat(6000);
+  const { result } = await analyze({ type: "ANALYZE", text, tabId: 1, url: "https://a.example" });
+  assert.deepEqual([...result.manipulation_layer.techniques].map((t) => t.inText), [true, true, false]);
+  assert.match(result.partial, /first 5,000 of 6,0\d\d characters/);
+});
+
+test("the popup never gets one page's result on another page", async () => {
+  const { chrome, analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(GOOD) }] });
+  await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7, url: "https://a.example/1" });
+  const at = (url) => { chrome.tabs.query = (_q, cb) => cb([{ id: 7, url }]); return analyze({ type: "GET_RESULT" }); };
+  assert.ok((await at("https://a.example/1")).result);
+  assert.equal((await at("https://a.example/2")).result, undefined);
+});
+
+test("every quote in the site's built-in examples is in its text", async () => {
+  await import("../extension/src/quotes.js");
+  const site = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
+  const part = (a, b) => site.slice(site.indexOf(a), site.indexOf(b));
+  const code = part("const DEMO =", "const LAYERS_DATA") + part("const PRESET_TRANSLATIONS", "export default function App");
+  const x = new Function(`${code}; return { DEMO, HEADLINES, PRESET_TRANSLATIONS, PRESET_ANALYSIS };`)();
+  const all = [...Object.entries(x.PRESET_TRANSLATIONS).map(([k, v]) => [k, v.influence_architecture]),
+    ...Object.entries(x.PRESET_ANALYSIS).map(([k, v]) => [k, v.manipulation_layer.techniques])];
+  for (const [key, techniques] of all) {
+    const text = key === "default" ? x.DEMO : x.HEADLINES[Number(key.slice(1))];
+    for (const t of cfCheckQuotes(techniques, text)) assert.ok(t.inText, `${key}: ${t.original}`);
+  }
 });

@@ -32,7 +32,7 @@ function scanPage() {
       text = frame?.result;
     } catch (e) { /* chrome:// pages and the Web Store can't be scripted */ }
     if (!text || text.length < 150) { renderEmpty(); return; }
-    chrome.runtime.sendMessage({ type: "ANALYZE", text, tabId }, (res) => {
+    chrome.runtime.sendMessage({ type: "ANALYZE", text, tabId, url: tabs[0]?.url }, (res) => {
       if (res?.result) renderResult(res.result);
       else if (res?.error === "NO_KEY") renderSetup();
       else renderError(res?.error || chrome.runtime.lastError?.message || "Unknown error");
@@ -106,6 +106,7 @@ function renderResult(r) {
       <div style="flex:1">
         <div class="score-meter"><div class="score-fill" style="width:${score}%;background:${color}"></div></div>
         <div style="font-size:10px;color:#a8a29e;margin-top:4px">${techs.length} technique${techs.length !== 1 ? "s" : ""} detected</div>
+        ${r.partial ? `<div style="font-size:10px;color:#a8a29e;margin-top:2px">${esc(r.partial)}</div>` : ""}
       </div>
     </div>
 
@@ -125,7 +126,7 @@ function renderResult(r) {
           <div class="tech" style="border-left-color:${sevColor(score)}">
             <div class="tech-name">${esc(t.name)}</div>
             <div class="tech-row">
-              <div class="tech-before">"${esc(t.original)}"</div>
+              <div class="tech-before">${t.inText === false ? `${esc(t.original)}<br><b>Not a quote: these words aren't on the page.</b>` : `"${esc(t.original)}"`}</div>
               <div class="tech-after">${esc(t.stripped)}</div>
             </div>
             <div class="tech-effect">${esc(t.effect)}</div>

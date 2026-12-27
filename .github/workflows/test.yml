@@ -16,3 +16,5 @@ jobs:
         run: node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
       - name: Extension tests
         run: node --test test/extension.test.mjs
+      - name: Site builds
+        run: npm ci && npm run build

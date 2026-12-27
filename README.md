@@ -29,23 +29,26 @@ It's a working paper, and nobody has tested the model. In December 2026 I took o
 2. Click Load unpacked and pick the `extension/` folder.
 3. Click the ClearFrame icon on an article and paste an Anthropic API key the first time. The key is stored in the browser's local extension storage and sent only to `api.anthropic.com`.
 
-A page is analyzed only when you click the icon. The popup reads the page's main text, sends at most its first 5,000 characters to Claude Sonnet 5.5, and shows the result; the on-page badge and the toolbar badge show the score for that tab. Each analysis is billed to your key.
+A page is analyzed only when you click the icon. The popup reads the page's main text, sends at most its first 5,000 characters to Claude Sonnet 5.5, and shows the result. If the page was longer, it says so. The on-page badge and the toolbar badge show the score for that tab. Each analysis is billed to your key.
 
-The reply is requested as structured output against a fixed JSON schema, so it always parses. A refusal or a reply cut off at the token limit shows as an error in the popup with a retry button.
+The reply is requested as structured output against a fixed JSON schema, so it always parses. Every quote is looked up in the page. If the words aren't there, it says so and drops the quotation marks. One of my own built-in examples had an invented quote until I added that check.
+
+A refusal or a reply cut off at the token limit shows as an error in the popup with a retry button.
 
 ## The site
 
 `src/App.jsx` is a single React component. The preset examples work without a key. To analyze your own text, it asks for an Anthropic API key the first time, keeps it in that browser's local storage and sends it only to `api.anthropic.com`. If you host this for other people, put the API call behind a server that holds the key instead.
 
-To build it:
+To run it:
 
-1. `npm create vite@latest clearframe -- --template react`
-2. Replace `src/App.jsx` with the file from this repo.
-3. `npm install && npm run build`
+```
+npm install
+npm run dev
+```
 
 ## Verification
 
-`node --test test/extension.test.mjs` runs the background worker, content script and manifest against stubbed `chrome.*` and `fetch`. It checks the model ID and the structured-output schema in the request, that a result reaches the tab badge and the popup's store, that refusals and truncated replies become errors, and that loading a page sends nothing. GitHub Actions runs it with a syntax check on every push. The site has no automated tests.
+`node --test test/extension.test.mjs` runs the background worker, content script and manifest against stubbed `chrome.*` and `fetch`. It checks the model ID and the structured-output schema in the request, that a result reaches the tab badge and the popup's store, that refusals and truncated replies become errors, that quotes missing from the page are marked, that one page's result never shows on another, and that loading a page sends nothing. GitHub Actions runs it with a syntax check on every push. The site has no automated tests.
 
 ## License
 

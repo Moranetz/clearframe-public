@@ -58,14 +58,14 @@ const LAYERS_DATA = [
 ];
 
 const AMPS_DATA = [
-  { path: "Affective → Cognitive", c: "2.1×", why: "Emotional arousal degrades analytical processing" },
-  { path: "Affective → Identity", c: "2.4×", why: "Fear and anger activate tribal processing" },
-  { path: "Identity → Social", c: "1.9×", why: "In-group identification amplifies conformity" },
-  { path: "Social → Affective", c: "1.6×", why: "Social exclusion generates emotional vulnerability" },
+  { path: "Affective → Cognitive", why: "Emotional arousal degrades analytical processing" },
+  { path: "Affective → Identity", why: "Fear and anger activate tribal processing" },
+  { path: "Identity → Social", why: "In-group identification amplifies conformity" },
+  { path: "Social → Affective", why: "Social exclusion generates emotional vulnerability" },
 ];
 
 function downloadPaper() {
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>BIA Framework — ClearFrame</title><style>@import url('https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');body{font-family:'Newsreader',serif;color:#1a1a1a;max-width:680px;margin:48px auto;padding:0 24px;line-height:1.85;font-size:16px}h1{font-size:30px;border-bottom:3px solid #111;padding-bottom:12px}h2{font-size:21px;margin-top:40px}h3{font-size:17px;margin-top:28px;color:#333}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th{background:#111;color:#fff;padding:10px 12px;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px}td{padding:10px 12px;border-bottom:1px solid #eee}tr:nth-child(even) td{background:#f9f9f9}.box{border-left:3px solid #111;padding:14px 18px;margin:20px 0;background:#f7f7f7;border-radius:0 6px 6px 0}</style></head><body><h1>Behavioral Influence Architecture</h1><p style="font-size:19px;color:#444">A Taxonomic Framework for Analyzing Persuasion Systems at Scale</p><p style="font-size:13px;color:#888;font-family:'DM Sans',sans-serif">Working Paper · v1.0 · 2026 · ClearFrame Research</p><div class="box"><strong>Abstract:</strong> This paper introduces the BIA framework — a systematic taxonomy for decomposing persuasion systems at population scale, integrating Cialdini, Kahneman, Petty &amp; Cacioppo, Tajfel &amp; Turner, and Festinger.</div><h2>1. Four-Layer Model</h2><table><tr><th>Layer</th><th>System</th><th>Techniques</th></tr><tr><td>L1 Cognitive</td><td>System 2, belief updating</td><td>Anchoring, framing, availability cascades</td></tr><tr><td>L2 Affective</td><td>Emotional processing</td><td>Fear appeals, outrage, fractionation</td></tr><tr><td>L3 Identity</td><td>Self-concept, groups</td><td>Tribal signaling, dissonance induction</td></tr><tr><td>L4 Social</td><td>Conformity, proof</td><td>Consensus fabrication, authority signaling</td></tr></table><h2>2. Amplification</h2><table><tr><th>Path</th><th>Coefficient</th><th>Mechanism</th></tr><tr><td>L2→L1</td><td>2.1×</td><td>Emotion degrades analysis</td></tr><tr><td>L2→L3</td><td>2.4×</td><td>Fear activates tribal processing</td></tr><tr><td>L3→L4</td><td>1.9×</td><td>In-group amplifies conformity</td></tr><tr><td>L4→L2</td><td>1.6×</td><td>Exclusion creates emotional vulnerability</td></tr></table><h2>3. CPTR Ethics</h2><p><strong>Consent · Proportionality · Transparency · Reversibility.</strong> Systems below 25 on any dimension = manipulative.</p><h2>References</h2><p style="font-size:13px;color:#666">Cialdini (2021) · Kahneman (2011) · Petty &amp; Cacioppo (1986) · Tajfel &amp; Turner (1979) · Festinger (1957) · Brady et al. (2017) · Matz et al. (2017) · Thaler &amp; Sunstein (2021)</p></body></html>`;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>BIA Framework — ClearFrame</title><style>@import url('https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');body{font-family:'Newsreader',serif;color:#1a1a1a;max-width:680px;margin:48px auto;padding:0 24px;line-height:1.85;font-size:16px}h1{font-size:30px;border-bottom:3px solid #111;padding-bottom:12px}h2{font-size:21px;margin-top:40px}h3{font-size:17px;margin-top:28px;color:#333}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th{background:#111;color:#fff;padding:10px 12px;text-align:left;font-family:'DM Sans',sans-serif;font-size:12px}td{padding:10px 12px;border-bottom:1px solid #eee}tr:nth-child(even) td{background:#f9f9f9}.box{border-left:3px solid #111;padding:14px 18px;margin:20px 0;background:#f7f7f7;border-radius:0 6px 6px 0}</style></head><body><h1>Behavioral Influence Architecture</h1><p style="font-size:19px;color:#444">A Taxonomic Framework for Analyzing Persuasion Systems at Scale</p><p style="font-size:13px;color:#888;font-family:'DM Sans',sans-serif">Working Paper · v1.1 · 2026 · ClearFrame Research</p><div class="box"><strong>Abstract:</strong> This paper introduces the BIA framework — an untested way to sort persuasion techniques, drawing on Cialdini, Kahneman, Petty &amp; Cacioppo, Tajfel &amp; Turner, and Festinger.</div><h2>1. Four-Layer Model</h2><table><tr><th>Layer</th><th>System</th><th>Techniques</th></tr><tr><td>L1 Cognitive</td><td>System 2, belief updating</td><td>Anchoring, framing, availability cascades</td></tr><tr><td>L2 Affective</td><td>Emotional processing</td><td>Fear appeals, outrage, fractionation</td></tr><tr><td>L3 Identity</td><td>Self-concept, groups</td><td>Tribal signaling, dissonance induction</td></tr><tr><td>L4 Social</td><td>Conformity, proof</td><td>Consensus fabrication, authority signaling</td></tr></table><h2>2. Suggested paths between layers</h2><table><tr><th>Path</th><th>Strength</th><th>Mechanism</th></tr><tr><td>L2→L1</td><td>Not measured</td><td>Emotion degrades analysis</td></tr><tr><td>L2→L3</td><td>Not measured</td><td>Fear activates tribal processing</td></tr><tr><td>L3→L4</td><td>Not measured</td><td>In-group amplifies conformity</td></tr><tr><td>L4→L2</td><td>Not measured</td><td>Exclusion creates emotional vulnerability</td></tr></table><h2>3. CPTR Ethics</h2><p><strong>Consent · Proportionality · Transparency · Reversibility.</strong> These are questions to ask. They haven’t been turned into a tested score.</p><h2>References</h2><p style="font-size:13px;color:#666">Cialdini (2021) · Kahneman (2011) · Petty &amp; Cacioppo (1986) · Tajfel &amp; Turner (1979) · Festinger (1957) · Brady et al. (2017) · Matz et al. (2017) · Thaler &amp; Sunstein (2021)</p></body></html>`;
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   a.download = "BIA_Framework_ClearFrame.html"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
 }
@@ -525,10 +525,10 @@ export default function App() {
         <Wrap max={620}>
           <div style={{ display: "flex", gap: 32, justifyContent: "center", flexWrap: "wrap", textAlign: "center" }}>
             {[
-              { n: "14", l: "Peer-reviewed sources" },
+              { n: "13", l: "Techniques listed" },
               { n: "4-layer", l: "Influence model" },
-              { n: "Free", l: "During beta" },
-              { n: "Zero", l: "Data collected" },
+              { n: "Your key", l: "You pay the AI provider" },
+              { n: "None", l: "Accounts or tracking" },
             ].map((s, i) => (
               <div key={i} style={{ minWidth: 100 }}>
                 <div style={{ fontSize: 28, fontWeight: 700, fontFamily: "var(--d)", color: T.text }}>{s.n}</div>
@@ -592,7 +592,7 @@ export default function App() {
           <h2 style={{ fontFamily: "var(--d)", fontSize: 34, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>You already see it.</h2>
           <p style={{ fontSize: 17, color: T.text4, lineHeight: 1.7, marginBottom: 28 }}>Most people read content and react. You read content and ask how it was constructed. ClearFrame was built for the second kind.</p>
           <a href="https://chrome.google.com/webstore" target="_blank" style={{ display: "inline-block", padding: "14px 36px", background: "#3b82f6", color: "#fff", borderRadius: 12, fontSize: 17, fontWeight: 600, textDecoration: "none", fontFamily: "var(--b)" }}>Get ClearFrame for Chrome</a>
-          <div style={{ fontSize: 12, color: T.text4, marginTop: 14 }}>Free during beta. No tracking. No data collection.</div>
+          <div style={{ fontSize: 12, color: T.text4, marginTop: 14 }}>No account or tracking. Your text goes to Anthropic, using your own key.</div>
         </Wrap>
       </section>
 
@@ -613,15 +613,15 @@ export default function App() {
         <Wrap max={680}>
           <Eyebrow>Research</Eyebrow>
           <h1 style={{ fontFamily: "var(--d)", fontSize: 40, fontWeight: 700, lineHeight: 1.12, margin: "0 0 16px", color: T.text, letterSpacing: "-0.025em" }}>Behavioral Influence Architecture</h1>
-          <p style={{ fontSize: 18, color: T.text3, lineHeight: 1.7, marginBottom: 24, maxWidth: 540 }}>The framework behind ClearFrame — integrating Cialdini, Kahneman, Petty & Cacioppo, Tajfel & Turner, and Festinger into a unified analytical instrument.</p>
-          <button onClick={downloadPaper} style={{ padding: "12px 26px", background: T.shareBg, color: T.shareText, border: "none", borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "var(--b)" }}>Download Full Paper</button>
+          <p style={{ fontSize: 18, color: T.text3, lineHeight: 1.7, marginBottom: 24, maxWidth: 540 }}>The framework behind ClearFrame — integrating Cialdini, Kahneman, Petty & Cacioppo, Tajfel & Turner, and Festinger. It’s a working paper, and it hasn’t been tested.</p>
+          <button onClick={downloadPaper} style={{ padding: "12px 26px", background: T.shareBg, color: T.shareText, border: "none", borderRadius: 10, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "var(--b)" }}>Download a summary</button>
         </Wrap>
       </section>
 
       <section style={{ padding: "56px 0", borderBottom: `1px solid ${T.cardBorder}` }}>
         <Wrap max={880}>
           <H2>Four Layers of Influence</H2>
-          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 28, maxWidth: 540 }}>Influence architectures gain power through cross-layer stacking. A technique on one layer primes vulnerability on another.</p>
+          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 28, maxWidth: 540 }}>Persuasion often stacks techniques. The framework proposes that a technique on one layer can make another easier to reach.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
             {LAYERS_DATA.map((l, i) => (
               <Card key={i} style={{ padding: 22, borderTop: `3px solid ${l.color}` }}>
@@ -636,11 +636,10 @@ export default function App() {
 
       <section style={{ padding: "56px 0", background: T.bg2, borderBottom: `1px solid ${T.cardBorder}` }}>
         <Wrap max={700}>
-          <H2>Amplification Coefficients</H2>
-          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 24 }}>Cross-layer interaction effects are non-linear.</p>
+          <H2>How one layer may feed another</H2>
+          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 24 }}>These four paths are hypotheses. Nobody has measured how strong they are.</p>
           {AMPS_DATA.map((a, i) => (
             <Card key={i} style={{ padding: "14px 20px", marginBottom: 8, display: "flex", alignItems: "center", gap: 16 }}>
-              <span style={{ fontFamily: "var(--d)", fontWeight: 700, fontSize: 20, color: "#3b82f6", minWidth: 48 }}>{a.c}</span>
               <span style={{ fontSize: 15, fontWeight: 600, color: T.text, minWidth: 180 }}>{a.path}</span>
               <span style={{ fontSize: 14, color: T.text4, fontStyle: "italic", flex: 1 }}>{a.why}</span>
             </Card>
@@ -651,7 +650,7 @@ export default function App() {
       <section style={{ padding: "56px 0", borderBottom: `1px solid ${T.cardBorder}` }}>
         <Wrap max={700}>
           <H2>CPTR Ethical Governance</H2>
-          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 24 }}>Every influence system is evaluated on four constraints. Below 25 on any = manipulative.</p>
+          <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 24 }}>Four questions to ask of any attempt to persuade. ClearFrame doesn’t score them for you.</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             {[
               { n: "Consent", d: "Target awareness + opt-out capacity", c: "#10b981" },

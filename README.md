@@ -19,7 +19,9 @@ test/                Extension tests (Node, no API key needed)
 
 ## Built on
 
-The Behavioral Influence Architecture (BIA) framework, a four-layer model drawing on Cialdini (2021), Kahneman (2011), Petty & Cacioppo (1986), Tajfel & Turner (1979) and Festinger (1957), with 14 peer-reviewed sources. Its ethical test is CPTR: Consent, Proportionality, Transparency, Reversibility. The paper is in `research/`.
+The Behavioral Influence Architecture (BIA) framework, a four-layer model drawing on Cialdini (2021), Kahneman (2011), Petty & Cacioppo (1986), Tajfel & Turner (1979) and Festinger (1957). Most of its sources are books. Its ethical questions are CPTR: Consent, Proportionality, Transparency, Reversibility. The paper is in `research/`.
+
+It's a working paper, and nobody has tested the model. In December 2026 I took out numbers that had no source, including multipliers for how strongly one layer feeds another. The paper now says those were never measured.
 
 ## Chrome extension
 

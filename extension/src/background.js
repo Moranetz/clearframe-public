@@ -160,10 +160,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const result = await analyzeOnce(JSON.stringify([tabId, msg.url, msg.text]), msg.text, store.apiKey);
         const score = result.manipulation_layer?.score || 0;
         const color = score > 65 ? "#b91c1c" : score > 35 ? "#a16207" : score > 10 ? "#1d4ed8" : "#15803d";
-        if (tabId != null) {
+        if (tabId != null) chrome.storage.session.set({ [`cf_${tabId}`]: { url: msg.url, result } });
+        // The tab may have moved on while this ran. Only mark the page that was read.
+        const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
+        if (tab?.url && tab.url === msg.url) {
           chrome.action.setBadgeText({ text: score > 10 ? String(score) : "", tabId });
           chrome.action.setBadgeBackgroundColor({ color, tabId });
-          chrome.storage.session.set({ [`cf_${tabId}`]: { url: msg.url, result } });
           chrome.tabs.sendMessage(tabId, { type: "CF_RESULT", result }).catch(() => {});
         }
         sendResponse({ result });

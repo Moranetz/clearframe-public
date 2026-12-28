@@ -55,7 +55,7 @@ const Quote = ({ t }) => t.inText === false
 const TRANSLATE_PROMPT = `You are ClearFrame — an influence analysis instrument. Your job is to decode what a piece of content is engineered to make the reader believe, feel, and do. Write with the precision of an intelligence analyst and the clarity of a good editor. Be direct, not performative. Respect the reader's intelligence.
 
 Return ONLY valid JSON:
-{"translated_headline":"What the headline is actually claiming once you strip the rhetorical packaging. State the real proposition plainly.","intended_beliefs":"2-3 sentences: What specific beliefs is this content engineered to install in the reader? Be precise — not 'it wants you to be angry' but 'it wants you to believe institution X is corrupt, that the situation is urgent, and that sharing this content is a form of civic action.'","the_actual_story":"2-3 sentences: What is factually happening, stated neutrally. Only include what is verifiable.","influence_architecture":[{"technique":"Precise name of the persuasion technique","original":"exact quote from text, under 12 words","function":"What this technique is doing to the reader's judgment — be specific about the cognitive mechanism","intended_effect":"The specific belief or behavior this is designed to produce"}],"literal_headline":"The headline rewritten as a straightforward factual claim with no persuasive framing whatsoever.","key_insight":"One sentence that captures the most important thing a critical reader should understand about how this content operates. This should be genuinely illuminating — the kind of observation that changes how someone reads everything after."}
+{"translated_headline":"What the headline is actually claiming once you strip the rhetorical packaging. State the real proposition plainly.","intended_beliefs":"2-3 sentences: What specific beliefs is this content engineered to install in the reader? Be precise — not 'it wants you to be angry' but 'it wants you to believe institution X is corrupt, that the situation is urgent, and that sharing this content is a form of civic action.'","the_actual_story":"2-3 sentences: What the text states, put neutrally. Use only the text, and say what it does not show.","influence_architecture":[{"technique":"Precise name of the persuasion technique","original":"exact quote from text, under 12 words","function":"What this technique is doing to the reader's judgment — be specific about the cognitive mechanism","intended_effect":"The specific belief or behavior this is designed to produce"}],"literal_headline":"The headline rewritten as a straightforward factual claim with no persuasive framing whatsoever.","key_insight":"One sentence that captures the most important thing a critical reader should understand about how this content operates. This should be genuinely illuminating — the kind of observation that changes how someone reads everything after."}
 
 Rules: No emojis. No jokes. No sarcasm. Be analytically sharp, not entertaining. The reader is intelligent — write to them accordingly. Name the techniques precisely. Every claim should be specific, not vague.`;
 
@@ -150,34 +150,34 @@ const PRESET_TRANSLATIONS = {
   h0: {
     translated_headline: "A healthcare bill is advancing through the legislative process. The article frames this normal procedural movement as an emergency.",
     intended_beliefs: "The content wants you to believe the bill is being passed recklessly, that its effects will be catastrophic and widespread, and that the urgency you feel reading this headline should translate directly into political action. The word 'rush' is doing the heaviest lifting — converting standard legislative timelines into a narrative of recklessness.",
-    the_actual_story: "A healthcare bill is moving through committee. Its projected effects depend on which analysis you read and what assumptions are used. The final version is still being negotiated and may differ substantially from the current draft.",
+    the_actual_story: "The headline says a healthcare bill is being passed quickly and that millions could lose something. It doesn't say how many, how likely that is, or who worked it out.",
     influence_architecture: [
       { technique: "Scale Inflation", original: "Millions could lose", function: "The word 'could' allows a worst-case projection to be presented as the expected outcome. The reader processes 'millions could lose' as 'millions will lose' because the brain prioritizes threat magnitude over probability qualifiers", intended_effect: "Belief that mass harm is imminent and near-certain" },
       { technique: "Tempo Distortion", original: "lawmakers rush", function: "Reframes a standard legislative process as reckless haste, implying that proper deliberation is being skipped. This activates distrust of the process itself", intended_effect: "Belief that the bill is being pushed through without adequate review" },
     ],
-    literal_headline: "Healthcare bill advances to next stage of legislative review. Projected effects vary by analysis.",
+    literal_headline: "Lawmakers are moving a healthcare bill. The headline says millions could lose, without a source.",
     key_insight: "The gap between 'could' and 'will' is where most political headline manipulation lives. This headline uses probability language that the reader's threat-detection system automatically upgrades to certainty.",
   },
   h1: {
     translated_headline: "The article contains opinion content and frames consuming it as a patriotic obligation while implying it will be censored.",
     intended_beliefs: "This headline operates on identity rather than information. It wants you to believe three things: that your patriotic identity requires engaging with this content, that powerful forces are trying to prevent you from seeing it, and that the act of reading and sharing is itself a form of resistance. None of these have to be true for the headline to work — they just have to be felt.",
-    the_actual_story: "Someone published an opinion or analysis online. It has not been removed from any platform. The framing of imminent censorship is a distribution strategy, not a factual claim.",
+    the_actual_story: "The headline says something is worth seeing and may be censored. It doesn't say what it is, who would censor it, or whether anyone has tried.",
     influence_architecture: [
       { technique: "Identity Gatekeeping", original: "every patriot needs to see", function: "Redefines group membership as contingent on consuming this content. The reader's self-concept as a patriot is held hostage — if you don't engage, you're implicitly not a real patriot", intended_effect: "Engagement driven by identity preservation rather than informational value" },
       { technique: "Phantom Censorship", original: "before it gets censored", function: "Creates artificial scarcity and positions the reader as part of an underground information network. This is one of the most effective distribution mechanisms because it turns every reader into a self-motivated distributor", intended_effect: "Urgent sharing behavior motivated by the belief that access is disappearing" },
     ],
-    literal_headline: "Opinion content is available online. No censorship actions have been taken against it.",
+    literal_headline: "Someone wants you to look at this. The headline doesn't say what it contains.",
     key_insight: "When content needs to claim it's being suppressed in order to get shared, that's usually a signal that its informational value alone isn't sufficient to drive distribution.",
   },
   h2: {
     translated_headline: "Research on a risk topic has been repackaged with the most extreme timeline presented as settled consensus.",
     intended_beliefs: "The headline is designed to install a sense of existential urgency by presenting one projection from a range of scenarios as the definitive timeline. It wants you to believe that scientific consensus supports this specific deadline, that the consequences are binary (act now or face irreversible harm), and that the appropriate response is whatever the article is about to propose.",
-    the_actual_story: "Researchers published findings about a risk that includes a range of projected timelines and outcomes. The 12-month figure likely represents one end of that range. Other researchers may propose different timelines. The word 'irreversible' is technically applicable to many processes but is deployed here for its emotional weight, not its informational precision.",
+    the_actual_story: "The headline says there are 12 months to act before irreversible consequences. It doesn't say where the 12 months comes from or how sure anyone is.",
     influence_architecture: [
       { technique: "Deadline Fabrication", original: "12 months to act", function: "Extracts a single data point from a range of projections and presents it as a hard deadline. This converts uncertainty into false certainty, which is more psychologically actionable than an honest probability distribution", intended_effect: "Belief that a specific, immovable deadline exists, creating urgency for whatever solution follows" },
       { technique: "Irreversibility Frame", original: "irreversible consequences", function: "The word 'irreversible' activates loss aversion at its most powerful — the prospect of permanent, unrecoverable damage. This is technically true of most complex systems but is used here to foreclose any cost-benefit analysis", intended_effect: "Belief that inaction is uniquely dangerous and that the cost of overreacting is zero" },
     ],
-    literal_headline: "Research suggests action on this issue would be beneficial. Timelines and severity projections vary across studies.",
+    literal_headline: "A 12-month deadline is claimed. The headline doesn't show where it comes from.",
     key_insight: "Science communicates in probability distributions. Headlines communicate in deadlines. The translation between the two is where most science-based manipulation occurs.",
   },
 };
@@ -447,7 +447,7 @@ export default function App() {
 
             {/* 5. What's actually happening — resolution (85%) */}
             <Card style={{ padding: 24, marginBottom: 12, background: T.greenBg, borderColor: T.greenBorder, animation: "fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both", animationDelay: "800ms" }}>
-              <Label color={T.greenLabel}>What is verifiably happening</Label>
+              <Label color={T.greenLabel}>What the text itself supports</Label>
               <div style={{ fontSize: 16, lineHeight: 1.75, color: T.greenText }}>{tx.the_actual_story}</div>
             </Card>
 
@@ -593,8 +593,8 @@ export default function App() {
           <H2>One click. Full clarity.</H2>
           <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginTop: 32 }}>
             {[
-              { n: "01", t: "Browse normally", d: "ClearFrame runs quietly. When it detects heavy framing, a small indicator appears." },
-              { n: "02", t: "Hit Translate", d: "See what the content is engineered to make you believe, which techniques it uses, and what's actually happening underneath." },
+              { n: "01", t: "Open an article", d: "ClearFrame reads nothing until you click its icon." },
+              { n: "02", t: "Click the icon", d: "See the persuasive lines quoted, with a plain rewrite of each." },
               { n: "03", t: "Go deeper", d: "Both sides steelmanned. Common ground. Three questions to ask before you decide." },
             ].map((s, i) => (
               <Card key={i} style={{ padding: 28, background: T.bg2 }}>

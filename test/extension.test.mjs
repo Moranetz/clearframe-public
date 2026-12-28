@@ -17,7 +17,7 @@ function chromeStub() {
       session: { set: (o) => Object.assign(session, o), get: (_k, cb) => cb(session) },
     },
     action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
-    tabs: { sendMessage: (id, m) => { sent.push({ to: id, ...m }); return Promise.resolve(); }, query() {} },
+    tabs: { sendMessage: (id, m) => { sent.push({ to: id, ...m }); return Promise.resolve(); }, query() {}, get: async (id) => ({ id, url: "https://a.example/1" }) },
   };
 }
 
@@ -53,9 +53,17 @@ test("request uses a live model, structured output and room for the full reply",
 
 test("result is pushed to the tab's badge and stored for the popup", async () => {
   const { chrome, analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(GOOD) }] });
-  await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7 });
+  await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7, url: "https://a.example/1" });
   assert.ok(chrome.session.cf_7);
   assert.ok(chrome.sent.some((m) => m.to === 7 && m.type === "CF_RESULT"));
+});
+
+test("a page opened while the analysis ran doesn't get the old page's score", async () => {
+  const { chrome, analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(GOOD) }] });
+  chrome.tabs.get = async (id) => ({ id, url: "https://b.example" });
+  const { result } = await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7, url: "https://a.example/1" });
+  assert.ok(result);
+  assert.ok(!chrome.sent.some((m) => m.type === "CF_RESULT"));
 });
 
 test("refusal and truncation surface as errors instead of a JSON crash", async () => {

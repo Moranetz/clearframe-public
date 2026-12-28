@@ -139,6 +139,15 @@ async function analyzeText(text, apiKey) {
   return result;
 }
 
+// Analyses still running. Closing and reopening the popup asks again, and each ask costs money.
+const running = new Map();
+function analyzeOnce(key, text, apiKey) {
+  if (!running.has(key)) {
+    running.set(key, analyzeText(text, apiKey).finally(() => running.delete(key)));
+  }
+  return running.get(key);
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "ANALYZE") {
     // Sent by the popup when the user asks for an analysis. Pages are never
@@ -148,7 +157,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     chrome.storage.local.get(["apiKey"], async (store) => {
       if (!store.apiKey) { sendResponse({ error: "NO_KEY" }); return; }
       try {
-        const result = await analyzeText(msg.text, store.apiKey);
+        const result = await analyzeOnce(JSON.stringify([tabId, msg.url, msg.text]), msg.text, store.apiKey);
         const score = result.manipulation_layer?.score || 0;
         const color = score > 65 ? "#b91c1c" : score > 35 ? "#a16207" : score > 10 ? "#1d4ed8" : "#15803d";
         if (tabId != null) {

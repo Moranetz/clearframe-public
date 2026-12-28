@@ -312,7 +312,7 @@ export default function App() {
 
     if (!cfEnsureKey()) {
       setErr("Add your Anthropic API key to analyze your own text — or try a preset example below.");
-      setAn(null); setLd(false); return;
+      setAn(null); setLd(false); if (tx) setMode("tx"); return;   // keep the first result on screen
     }
     try {
       const result = await callAPI(ANALYSIS_PROMPT, t);
@@ -323,6 +323,7 @@ export default function App() {
         ? "Add your Anthropic API key to analyze your own text — or try a preset example below."
         : `Analysis failed: ${e.message} Check your key or connection, or try a preset example.`);
       setAn(null);
+      if (tx) setMode("tx");
     }
     setLd(false);
   };

@@ -1,7 +1,5 @@
 # ClearFrame
 
-Ask for common ground and you'll be handed some, whether or not it was there.
-
 ClearFrame takes an article and separates what it says from how it pushes. It quotes the persuasive lines, rewrites them plainly, and gives the strongest version of each side without calling anyone left or right. The sample piece ends with "Share this before it gets taken down", and the tool explains what that line is for.
 
 The last step was to find what both sides agree on. My instructions to the AI said there is always common ground and to go and find it. An obedient model will do that, and the result would read as insight. I've changed the wording so it can say there's no real agreement in the text.

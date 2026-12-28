@@ -248,7 +248,7 @@ export default function App() {
   }, []);
 
   const nav = (p) => { setPg(p); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const copy = (t) => { navigator.clipboard.writeText(t); setCp(true); setTimeout(() => setCp(false), 2000); };
+  const copy = async (t) => { try { await navigator.clipboard.writeText(t); } catch { alert("Couldn't copy. Select the text and copy it by hand."); return; } setCp(true); setTimeout(() => setCp(false), 2000); };
   const sc = (s) => s > 65 ? "#ef4444" : s > 35 ? "#f59e0b" : s > 10 ? "#3b82f6" : "#10b981";
 
   // Check if input matches a preset and return cached answer

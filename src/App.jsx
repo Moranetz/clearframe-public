@@ -332,14 +332,14 @@ export default function App() {
   // ── NAV ──
   const NavBar = () => (
     <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, background: scrolled ? T.navBg : "transparent", backdropFilter: scrolled ? "blur(20px)" : "none", borderBottom: scrolled ? `1px solid ${T.navBorder}` : "none", transition: "all 0.35s ease" }}>
-      <div style={{ maxWidth: 1040, margin: "0 auto", padding: "0 28px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div className="cf-bar" style={{ maxWidth: 1040, margin: "0 auto", padding: "0 28px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button onClick={() => nav("home")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "var(--d)", fontSize: 19, fontWeight: 700, color: T.text, letterSpacing: "-0.03em" }}>Clear<span style={{ color: "#3b82f6" }}>Frame</span></button>
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
           <button onClick={() => nav("research")} style={{ ...ns, color: T.text3 }}>Research</button>
           <button onClick={() => setDark(!dark)} style={{ background: "none", border: `1px solid ${T.cardBorder}`, borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontSize: 14, color: T.text3, fontFamily: "var(--b)", marginLeft: 2, transition: "all 0.2s" }} title={dark ? "Light mode" : "Dark mode"}>
             {dark ? "☀" : "☾"}
           </button>
-          <a href="https://chrome.google.com/webstore" target="_blank" style={{ padding: "7px 16px", background: T.extBg, color: T.extText, borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: "var(--b)", marginLeft: 4 }}>Get Extension</a>
+          <a href="https://github.com/Moranetz/clearframe-public#chrome-extension" target="_blank" style={{ whiteSpace: "nowrap", padding: "7px 16px", background: T.extBg, color: T.extText, borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: "var(--b)", marginLeft: 4 }}>Get Extension</a>
         </div>
       </div>
     </nav>
@@ -367,7 +367,7 @@ export default function App() {
             Every headline is engineered.<br /><em style={{ fontStyle: "italic", fontWeight: 400 }}>Here's how this one works.</em>
           </h1>
           <p style={{ ...fi(1), fontSize: 15, lineHeight: 1.7, color: T.text4, margin: 0 }}>
-            ClearFrame analyzed a real article. Scroll to see what it found.
+            Here is a sample article, taken apart. Scroll to see how it pushes.
           </p>
         </Wrap>
       </section>
@@ -487,7 +487,7 @@ export default function App() {
               {(ml.techniques || []).map((t, i) => (
                 <Card key={i} style={{ padding: 20, marginBottom: 8 }}>
                   <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 10 }}>{t.name}</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                     <div style={{ fontSize: 14, color: T.redText, fontStyle: "italic", padding: "10px 14px", background: T.redBg, borderRadius: 10, lineHeight: 1.55 }}><Quote t={t} /></div>
                     <div style={{ fontSize: 14, color: T.greenLabel, padding: "10px 14px", background: T.greenBg, borderRadius: 10, lineHeight: 1.55 }}>{t.stripped}</div>
                   </div>
@@ -496,7 +496,7 @@ export default function App() {
               ))}
 
               <Label style={{ marginTop: 24 }}>What each side is actually arguing</Label>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+              <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
                 {[{ side: sa, c: T.sideA }, { side: sb, c: T.sideB }].map(({ side, c }, i) => (
                   <Card key={i} style={{ padding: 22, borderTop: `3px solid ${c}` }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: c, marginBottom: 8 }}>{side.label}</div>
@@ -569,7 +569,7 @@ export default function App() {
           <Eyebrow>Why this exists</Eyebrow>
           <H2>Left vs Right is the wrong question.</H2>
           <p style={{ fontSize: 18, color: T.text3, lineHeight: 1.75, marginBottom: 36, maxWidth: 520 }}>Bias raters sort content into teams. ClearFrame shows you the engineering — then lets you decide what to believe with the full picture in front of you.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
             <Card style={{ padding: 28 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: T.text6, letterSpacing: "0.08em", marginBottom: 18 }}>BIAS RATERS</div>
               {["Labels sources by ideology", "Reinforces the tribal frame", "No technique analysis", "You still don't know the real argument"].map((t, i) => (
@@ -591,7 +591,7 @@ export default function App() {
         <Wrap max={840}>
           <Eyebrow>Chrome Extension</Eyebrow>
           <H2>One click. Full clarity.</H2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginTop: 32 }}>
+          <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, marginTop: 32 }}>
             {[
               { n: "01", t: "Browse normally", d: "ClearFrame runs quietly. When it detects heavy framing, a small indicator appears." },
               { n: "02", t: "Hit Translate", d: "See what the content is engineered to make you believe, which techniques it uses, and what's actually happening underneath." },
@@ -615,7 +615,7 @@ export default function App() {
         <Wrap max={480}>
           <h2 style={{ fontFamily: "var(--d)", fontSize: 34, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>You already see it.</h2>
           <p style={{ fontSize: 17, color: T.text4, lineHeight: 1.7, marginBottom: 28 }}>Most people read content and react. You read content and ask how it was constructed. ClearFrame was built for the second kind.</p>
-          <a href="https://chrome.google.com/webstore" target="_blank" style={{ display: "inline-block", padding: "14px 36px", background: "#3b82f6", color: "#fff", borderRadius: 12, fontSize: 17, fontWeight: 600, textDecoration: "none", fontFamily: "var(--b)" }}>Get ClearFrame for Chrome</a>
+          <a href="https://github.com/Moranetz/clearframe-public#chrome-extension" target="_blank" style={{ display: "inline-block", padding: "14px 36px", background: "#3b82f6", color: "#fff", borderRadius: 12, fontSize: 17, fontWeight: 600, textDecoration: "none", fontFamily: "var(--b)" }}>Get ClearFrame for Chrome</a>
           <div style={{ fontSize: 12, color: T.text4, marginTop: 14 }}>No account or tracking. Your text goes to Anthropic, using your own key.</div>
         </Wrap>
       </section>
@@ -646,7 +646,7 @@ export default function App() {
         <Wrap max={880}>
           <H2>Four Layers of Influence</H2>
           <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 28, maxWidth: 540 }}>Persuasion often stacks techniques. The framework proposes that a technique on one layer can make another easier to reach.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+          <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
             {LAYERS_DATA.map((l, i) => (
               <Card key={i} style={{ padding: 22, borderTop: `3px solid ${l.color}` }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: l.color, marginBottom: 4 }}>{l.code}</div>
@@ -675,7 +675,7 @@ export default function App() {
         <Wrap max={700}>
           <H2>CPTR Ethical Governance</H2>
           <p style={{ fontSize: 16, color: T.text3, lineHeight: 1.7, marginBottom: 24 }}>Four questions to ask of any attempt to persuade. ClearFrame doesn’t score them for you.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div className="cf-stack" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             {[
               { n: "Consent", d: "Target awareness + opt-out capacity", c: "#10b981" },
               { n: "Proportionality", d: "Intensity proportionate to objective", c: "#f59e0b" },
@@ -819,6 +819,9 @@ if (typeof document !== "undefined") {
     @media (max-width: 768px) {
       h1 { font-size: 34px !important; }
       h2 { font-size: 26px !important; }
+      .cf-bar { padding: 0 12px !important; }
+      .cf-bar a { padding: 7px 11px !important; margin-left: 4px !important; }
+      .cf-stack { grid-template-columns: minmax(0, 1fr) !important; }
     }
 
     /* Selection color: brand indigo */

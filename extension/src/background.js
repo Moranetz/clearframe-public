@@ -99,6 +99,15 @@ const RESULT_SCHEMA = {
   additionalProperties: false,
 };
 
+// What to tell someone when the analysis doesn't come back.
+function apiMessage(status, body) {
+  if (status === 401 || status === 403) return "Anthropic didn't accept that key. Press the gear to enter another.";
+  if (status === 402 || (status === 400 && /credit balance/i.test(body))) return "The Anthropic account for this key is out of credit.";
+  if (status === 429) return "Too many requests for this key right now. Wait a minute and try again.";
+  if (status >= 500) return "Anthropic is busy or down. Wait a minute and try again.";
+  return `Anthropic refused the request (error ${status}).`;
+}
+
 // Raw fetch, no SDK: this is an unpacked extension with no build step to bundle one.
 async function analyzeText(text, apiKey) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -119,7 +128,7 @@ async function analyzeText(text, apiKey) {
     }),
   });
 
-  if (!res.ok) throw new Error(`API ${res.status}`);
+  if (!res.ok) throw new Error(apiMessage(res.status, await res.text()));
   const data = await res.json();
   if (data.stop_reason === "refusal") throw new Error("The model declined to analyze this page.");
   if (data.stop_reason === "max_tokens") throw new Error("The analysis was cut off. Try a shorter selection.");

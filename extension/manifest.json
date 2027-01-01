@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ClearFrame",
   "version": "1.0.0",
-  "description": "See through the frame. ClearFrame quotes the persuasive lines on a page, gives the strongest version of each side and says whether they agree on anything.",
+  "description": "Finds the lines on a page that push you, says each one plainly and gives the best case for both sides.",
   "permissions": ["activeTab", "storage", "scripting"],
   "host_permissions": ["https://api.anthropic.com/*"],
   "action": {

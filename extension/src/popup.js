@@ -1,15 +1,11 @@
-// popup.js — ClearFrame popup renderer
+// popup.js: asks for a reading of this page and shows it.
 const app = document.getElementById("app");
-let showSettings = false;
+let askingKey = false;
 
+// Everything the model or the page wrote goes through here before it becomes markup.
 function esc(s) { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
 
-function scoreColor(s) { return s > 65 ? "#b91c1c" : s > 35 ? "#a16207" : s > 10 ? "#1d4ed8" : "#15803d"; }
-function sevColor(s) { return s > 65 ? "#b91c1c" : s > 35 ? "#a16207" : "#1d4ed8"; }
-
-// Read the page's main text in the tab, then wait for the real analysis.
-// The old buttons waited a fixed 4 s and then showed "No content" while the
-// request was still running, and chrome.scripting was not in the manifest.
+// Runs inside the page, so it can't use anything defined above.
 function extractPageText() {
   const article = document.querySelector("article");
   if (article && article.innerText.length > 200) return article.innerText;
@@ -22,192 +18,75 @@ function extractPageText() {
   return paras.length >= 2 ? paras.join("\n\n") : null;
 }
 
-function scanPage() {
-  renderLoading();
+function readPage() {
+  app.innerHTML = `<div class="wait"></div><p>Reading this page...</p>`;
   chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
     const tabId = tabs[0]?.id;
     let text = null;
     try {
       const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func: extractPageText });
       text = frame?.result;
-    } catch (e) { /* chrome:// pages and the Web Store can't be scripted */ }
-    if (!text || text.length < 150) { renderEmpty(); return; }
+    } catch (e) { /* chrome:// pages and the Web Store can't be read */ }
+    if (!text || text.length < 150) { showMessage("Not enough to read", "Open an article, a post or an opinion piece and try there."); return; }
     chrome.runtime.sendMessage({ type: "ANALYZE", text, tabId, url: tabs[0]?.url }, (res) => {
-      if (res?.result) renderResult(res.result);
-      else if (res?.error === "NO_KEY") renderSetup();
-      else renderError(res?.error || chrome.runtime.lastError?.message || "Unknown error");
+      if (askingKey) return;   // they opened the key screen while it was reading
+      if (res?.result) showResult(res.result);
+      else if (res?.error === "NO_KEY") showKey();
+      else showMessage("It didn't work", res?.error || chrome.runtime.lastError?.message || "Something went wrong.");
     });
   });
 }
 
-function renderError(msg) {
-  app.innerHTML = `
-    <div class="empty">
-      <div class="empty-icon">▣</div>
-      <div style="font-size:13px;font-weight:600;margin-bottom:4px">Analysis failed</div>
-      <div style="font-size:11px;color:#78716c;line-height:1.5">${esc(msg)}</div>
-      <button class="rescan" id="rescanBtn">⟳ Try again</button>
-    </div>
-  `;
-  document.getElementById("rescanBtn").onclick = scanPage;
+function showMessage(title, text) {
+  app.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p><button class="go" id="again">Try again</button>`;
+  document.getElementById("again").onclick = readPage;
 }
 
-function renderSetup() {
+function showKey() {
   app.innerHTML = `
-    <div class="setup">
-      <h2>Set up ClearFrame</h2>
-      <p>Enter your Anthropic API key to power the analysis. Stored locally on your device — never sent anywhere except directly to the API.</p>
-      <input type="password" id="keyIn" class="key-in" placeholder="sk-ant-..." />
-      <button id="saveBtn" class="save-btn">Activate ClearFrame</button>
-      <div class="save-note">Get a key at console.anthropic.com · each analysis is billed to your key</div>
-    </div>
-  `;
-  document.getElementById("saveBtn").onclick = () => {
-    const k = document.getElementById("keyIn").value.trim();
-    if (!k) return;
-    chrome.runtime.sendMessage({ type: "SAVE_KEY", key: k }, () => { showSettings = false; init(); });
+    <h2>It needs a key</h2>
+    <p>ClearFrame uses your own Anthropic API key. It stays in this browser and goes only to Anthropic, which charges your account for each reading.</p>
+    <input type="password" id="keyIn" aria-label="Anthropic API key" placeholder="sk-ant-..." autocomplete="off">
+    <button class="go" id="save">Save and read this page</button>`;
+  const input = document.getElementById("keyIn"), save = document.getElementById("save");
+  save.onclick = () => {
+    const key = input.value.trim();
+    if (key) chrome.runtime.sendMessage({ type: "SAVE_KEY", key }, () => { askingKey = false; start(); });
   };
-  document.getElementById("keyIn").onkeydown = (e) => { if (e.key === "Enter") document.getElementById("saveBtn").click(); };
+  input.onkeydown = (e) => { if (e.key === "Enter") save.click(); };
 }
 
-function renderLoading() {
-  app.innerHTML = `<div class="ld"><div class="sp"></div><div style="font-size:12px;color:#78716c">Analyzing this page...</div></div>`;
-}
+const side = (s, c) => `
+  <div class="side ${c}"><h3>${esc(s.label)}</h3><p>${esc(s.steelman)}</p>
+  <p><b>Gets right:</b> ${esc(s.what_they_get_right)}</p><p><b>Leaves out:</b> ${esc(s.what_they_leave_out)}</p></div>`;
 
-function renderEmpty() {
+function showResult(r) {
+  const n = r.techniques.length;
   app.innerHTML = `
-    <div class="empty">
-      <div class="empty-icon">▣</div>
-      <div style="font-size:13px;font-weight:600;margin-bottom:4px">No content to analyze</div>
-      <div style="font-size:11px;color:#78716c;line-height:1.5">This page has too little text to read. Open a news article, opinion piece, or social media post.</div>
-      <button class="rescan" id="rescanBtn">⟳ Scan This Page</button>
-    </div>
-  `;
-  document.getElementById("rescanBtn").onclick = scanPage;
+    <h2>${n === 0 ? "No pushy lines found" : n === 1 ? "1 line pushes" : `${n} lines push`}</h2>
+    <p>${esc(r.headline_rewrite)}</p>
+    ${r.partial ? `<p class="pad">${esc(r.partial)}</p>` : ""}
+    ${r.techniques.map((t) => `
+      <div class="line">${t.inText === false
+        ? `<span class="loose">${esc(t.original)}</span><p><b>Not a quote. These words aren't on the page.</b></p>`
+        : `<q>${esc(t.original)}</q>`}
+        <p><b>${esc(t.name)}.</b> ${esc(t.effect)}</p></div>
+      <div class="stick"><b>Said plainly:</b> ${esc(t.stripped)}</div>`).join("")}
+    ${side(r.side_a, "a")}${side(r.side_b, "b")}
+    <div class="slab"><h3>Do they agree on anything?</h3><p>${esc(r.common_ground)}</p></div>
+    <div class="slab"><h3>Ask before you decide</h3><ul>${r.what_to_ask.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div>
+    <div class="slab"><h3>In short</h3><p>${esc(r.clearframe_summary)}</p></div>
+    <p class="pad">An AI wrote this reading. Treat it as one more article.</p>
+    <button class="go" id="again">Read it again</button>`;
+  document.getElementById("again").onclick = readPage;
 }
 
-function renderResult(r) {
-  const ml = r.manipulation_layer || {};
-  // Goes into the page markup below, so it must be a number whatever the model returns.
-  const score = Math.max(0, Math.min(100, Number(ml.score) || 0));
-  const techs = ml.techniques || [];
-  const sa = r.side_a || {};
-  const sb = r.side_b || {};
-  const qs = r.what_to_ask || [];
-  const color = scoreColor(score);
-
-  app.innerHTML = `
-    <!-- Score -->
-    <div class="score-band">
-      <div>
-        <div class="score-num" style="color:${color}">${score}</div>
-        <div class="score-label" style="color:${color}">${esc(ml.label || "")}</div>
-      </div>
-      <div style="flex:1">
-        <div class="score-meter"><div class="score-fill" style="width:${score}%;background:${color}"></div></div>
-        <div style="font-size:10px;color:#a8a29e;margin-top:4px">${techs.length} technique${techs.length !== 1 ? "s" : ""} detected</div>
-        ${r.partial ? `<div style="font-size:10px;color:#a8a29e;margin-top:2px">${esc(r.partial)}</div>` : ""}
-      </div>
-    </div>
-
-    <!-- Headline rewrite -->
-    ${r.headline_rewrite ? `
-      <div class="hw-box">
-        <div class="hw-label">Without the framing</div>
-        <div class="hw-text">${esc(r.headline_rewrite)}</div>
-      </div>
-    ` : ""}
-
-    <!-- Techniques -->
-    ${techs.length > 0 ? `
-      <div class="sec">
-        <div class="sec-label">Manipulation stripped</div>
-        ${techs.map(t => `
-          <div class="tech" style="border-left-color:${sevColor(score)}">
-            <div class="tech-name">${esc(t.name)}</div>
-            <div class="tech-row">
-              <div class="tech-before">${t.inText === false ? `${esc(t.original)}<br><b>Not a quote: these words aren't on the page.</b>` : `"${esc(t.original)}"`}</div>
-              <div class="tech-after">${esc(t.stripped)}</div>
-            </div>
-            <div class="tech-effect">${esc(t.effect)}</div>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-
-    <!-- Both sides -->
-    <div class="sec">
-      <div class="sec-label">What each side is actually arguing</div>
-      <div class="sides">
-        <div class="side" style="border-top-color:#1d4ed8">
-          <div class="side-label" style="color:#1d4ed8">${esc(sa.label || "Position A")}</div>
-          <div class="side-steel">${esc(sa.steelman || "")}</div>
-          <div class="side-meta"><b>Gets right:</b> ${esc(sa.what_they_get_right || "")}</div>
-          <div class="side-meta" style="margin-top:4px"><b>Leaves out:</b> ${esc(sa.what_they_leave_out || "")}</div>
-        </div>
-        <div class="side" style="border-top-color:#b91c1c">
-          <div class="side-label" style="color:#b91c1c">${esc(sb.label || "Position B")}</div>
-          <div class="side-steel">${esc(sb.steelman || "")}</div>
-          <div class="side-meta"><b>Gets right:</b> ${esc(sb.what_they_get_right || "")}</div>
-          <div class="side-meta" style="margin-top:4px"><b>Leaves out:</b> ${esc(sb.what_they_leave_out || "")}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Common ground -->
-    ${r.common_ground ? `
-      <div class="sec">
-        <div class="sec-label">Where they agree</div>
-        <div class="cg-box">
-          <div class="cg-text">${esc(r.common_ground)}</div>
-        </div>
-      </div>
-    ` : ""}
-
-    <!-- Questions -->
-    ${qs.length > 0 ? `
-      <div class="sec">
-        <div class="sec-label">Questions to ask before you decide</div>
-        ${qs.map((q, i) => `
-          <div class="q-item">
-            <div class="q-num">${i + 1}</div>
-            <div class="q-text">${esc(q)}</div>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-
-    <!-- Summary -->
-    ${r.clearframe_summary ? `
-      <div class="sec">
-        <div class="sec-label">The real story</div>
-        <div class="sum-box">
-          <div class="sum-text">${esc(r.clearframe_summary)}</div>
-        </div>
-      </div>
-    ` : ""}
-
-    <div class="sec">
-      <button class="rescan" id="rescanBtn2">⟳ Re-analyze</button>
-    </div>
-  `;
-
-  document.getElementById("rescanBtn2")?.addEventListener("click", scanPage);
-}
-
-function checkResult() {
-  chrome.runtime.sendMessage({ type: "GET_RESULT" }, (res) => {
-    if (res?.result) renderResult(res.result);
-    else scanPage();
-  });
-}
-
-function init() {
+function start() {
   chrome.runtime.sendMessage({ type: "CHECK_KEY" }, (res) => {
-    if (!res?.hasKey || showSettings) renderSetup();
-    else { renderLoading(); checkResult(); }
+    if (!res?.hasKey || askingKey) { showKey(); return; }
+    chrome.runtime.sendMessage({ type: "GET_RESULT" }, (saved) => saved?.result ? showResult(saved.result) : readPage());
   });
 }
 
-document.getElementById("gearBtn").onclick = () => { showSettings = !showSettings; showSettings ? renderSetup() : init(); };
-init();
+document.getElementById("keyBtn").onclick = () => { askingKey = !askingKey; askingKey ? showKey() : start(); };
+start();

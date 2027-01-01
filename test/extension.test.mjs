@@ -9,21 +9,22 @@ const src = (f) => readFileSync(new URL(`../extension/src/${f}`, import.meta.url
 
 function chromeStub() {
   const sent = [], listeners = [], store = { apiKey: "sk-test" }, session = {};
-  return {
-    sent, listeners, session,
+  const stub = {
+    sent, listeners, session, badge: null,
     runtime: { onMessage: { addListener: (fn) => listeners.push(fn) }, sendMessage: (m) => sent.push(m), lastError: null },
     storage: {
       local: { get: (_k, cb) => cb(store), set: (o, cb) => { Object.assign(store, o); cb && cb(); } },
       session: { set: (o) => Object.assign(session, o), get: (_k, cb) => cb(session) },
     },
-    action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
+    action: { setBadgeText: (o) => { stub.badge = o.text; }, setBadgeBackgroundColor() {} },
     tabs: { sendMessage: (id, m) => { sent.push({ to: id, ...m }); return Promise.resolve(); }, query() {}, get: async (id) => ({ id, url: "https://a.example/1" }) },
   };
+  return stub;
 }
 
 const GOOD = {
   headline_rewrite: "h", common_ground: "c", clearframe_summary: "s", what_to_ask: ["q"],
-  manipulation_layer: { score: 70, label: "Heavy", techniques: [] },
+  techniques: [{ name: "n", original: "xxx", stripped: "s", effect: "e" }],
   side_a: { label: "a", steelman: "a", what_they_get_right: "a", what_they_leave_out: "a" },
   side_b: { label: "b", steelman: "b", what_they_get_right: "b", what_they_leave_out: "b" },
 };
@@ -32,7 +33,7 @@ function loadBackground(reply) {
   const chrome = chromeStub(); const calls = [];
   const fetch = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, json: async () => reply }; };
   const ctx = vm.createContext({ chrome, fetch, console });
-  ctx.importScripts = (f) => vm.runInContext(src(f), ctx);
+  ctx.importScripts = (...files) => files.forEach((f) => vm.runInContext(src(f), ctx));
   vm.runInContext(src("background.js"), ctx);
   const analyze = (msg) => new Promise((res) => chrome.listeners[0](msg, {}, res));
   return { chrome, calls, analyze };
@@ -41,19 +42,19 @@ function loadBackground(reply) {
 test("request uses a live model, structured output and room for the full reply", async () => {
   const { calls, analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(GOOD) }] });
   const res = await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7 });
-  assert.equal(res.result.manipulation_layer.score, 70);
+  assert.equal(res.result.techniques.length, 1);
   const body = calls[0];
   assert.equal(body.model, "claude-sonnet-5-5");
-  assert.notEqual(body.model, "claude-sonnet-4-20250514");
   assert.ok(body.max_tokens >= 4000, `max_tokens ${body.max_tokens}`);
   assert.equal(body.output_config.format.type, "json_schema");
   const req = body.output_config.format.schema.required;
   for (const k of Object.keys(GOOD)) assert.ok(req.includes(k), `schema requires ${k}`);
 });
 
-test("result is pushed to the tab's badge and stored for the popup", async () => {
+test("the count goes on the tab's badge and the result is stored for the popup", async () => {
   const { chrome, analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(GOOD) }] });
   await analyze({ type: "ANALYZE", text: "x".repeat(300), tabId: 7, url: "https://a.example/1" });
+  assert.equal(chrome.badge, "1");
   assert.ok(chrome.session.cf_7);
   assert.ok(chrome.sent.some((m) => m.to === 7 && m.type === "CF_RESULT"));
 });
@@ -98,11 +99,11 @@ test("manifest grants the scripting permission the popup uses", () => {
 const technique = (original) => ({ name: "n", original, stripped: "s", effect: "e" });
 
 test("a quote is marked when its words are not on the page", async () => {
-  const reply = { ...GOOD, manipulation_layer: { ...GOOD.manipulation_layer, techniques: [technique("Don't wait"), technique("Act … today"), technique("the coastal elites")] } };
+  const reply = { ...GOOD, techniques: [technique("Don't wait"), technique("Act … today"), technique("the coastal elites")] };
   const { analyze } = loadBackground({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(reply) }] });
   const text = "Don\u2019t  wait. Act now, act\ntoday. " + "x".repeat(6000);
   const { result } = await analyze({ type: "ANALYZE", text, tabId: 1, url: "https://a.example" });
-  assert.deepEqual([...result.manipulation_layer.techniques].map((t) => t.inText), [true, true, false]);
+  assert.deepEqual([...result.techniques].map((t) => t.inText), [true, true, false]);
   assert.match(result.partial, /first 5,000 of 6,0\d\d characters/);
 });
 
@@ -114,16 +115,22 @@ test("the popup never gets one page's result on another page", async () => {
   assert.equal((await at("https://a.example/2")).result, undefined);
 });
 
-test("every quote in the site's built-in examples is in its text", async () => {
+test("every line in the site's built-in examples is in its text, and can be tapped", async () => {
   await import("../extension/src/quotes.js");
-  const site = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
-  const part = (a, b) => site.slice(site.indexOf(a), site.indexOf(b));
-  const code = part("const DEMO =", "const LAYERS_DATA") + part("const PRESET_TRANSLATIONS", "export default function App");
-  const x = new Function(`${code}; return { DEMO, HEADLINES, PRESET_TRANSLATIONS, PRESET_ANALYSIS };`)();
-  const all = [...Object.entries(x.PRESET_TRANSLATIONS).map(([k, v]) => [k, v.influence_architecture]),
-    ...Object.entries(x.PRESET_ANALYSIS).map(([k, v]) => [k, v.manipulation_layer.techniques])];
-  for (const [key, techniques] of all) {
-    const text = key === "default" ? x.DEMO : x.HEADLINES[Number(key.slice(1))];
-    for (const t of cfCheckQuotes(techniques, text)) assert.ok(t.inText, `${key}: ${t.original}`);
+  const { EXAMPLES } = await import("../src/examples.js");
+  const { segments } = await import("../src/segments.js");
+  for (const { id, text, result } of EXAMPLES) {
+    for (const t of cfCheckQuotes(result.techniques, text)) assert.ok(t.inText, `${id}: ${t.original}`);
+    const parts = segments(text, result.techniques);
+    assert.equal(parts.map((p) => p.text).join(""), text, `${id}: nothing lost`);
+    assert.equal(parts.filter((p) => p.push !== null).length, result.techniques.length, `${id}: every line is on the ice`);
   }
+});
+
+test("cutting a text survives curly quotes, line breaks, overlaps and quotes that aren't there", async () => {
+  const { segments } = await import("../src/segments.js");
+  const text = "Don\u2019t\nwait \u2014 act now! (Really?) Costs $5.";
+  const parts = segments(text, [{ original: "Don't wait - act" }, { original: "act now" }, { original: "(Really?)" }, { original: "nope" }, { original: "" }]);
+  assert.equal(parts.map((p) => p.text).join(""), text);
+  assert.deepEqual(parts.filter((p) => p.push !== null).map((p) => p.push), [0, 2]);
 });

@@ -1,0 +1,25 @@
+* { box-sizing: border-box; margin: 0; }
+body { width: 400px; background: #f4d04e; color: #5c1408; font: 400 15px/1.45 Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif; padding-bottom: 16px; }
+button, input { font: inherit; color: inherit; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; font-size: 17px; }
+header button { background: none; border: 0; padding: 8px 0; font-size: 15px; text-decoration: underline; cursor: pointer; }
+h2 { font-size: 24px; line-height: 1.1; padding: 4px 16px 0; }
+h2 + p, .pad { padding: 6px 16px 0; }
+.line, .side { margin: 14px 16px 0; border-radius: 34px 34px 12px 12px; padding: 20px 20px 14px; background: #d91a2a; color: #fff6e6; box-shadow: 0 5px 0 #8f0d19; }
+.line q, .line .loose { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.line p { margin-top: 8px; }
+.stick { margin: 0 34px; padding: 14px 16px 12px; border-radius: 0 0 18px 18px; background: #ecd6a2; box-shadow: 0 5px 0 #b9985a; }
+.slab { margin: 16px 16px 0; padding: 12px 16px; border-radius: 12px; background: #ecd6a2; box-shadow: 0 4px 0 #b9985a; }
+h3 { font-size: 17px; line-height: 1.25; }
+.side p, .slab p { margin-top: 6px; }
+.a { background: #1463c8; box-shadow: 0 5px 0 #0b3d80; }
+.b { background: #0e7a3d; box-shadow: 0 5px 0 #074a24; }
+ul { padding-left: 1.1em; margin-top: 6px; }
+.go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; padding: 12px; border: 0; border-radius: 12px; background: #5c1408; color: #fff6e6; font-weight: 700; font-size: 16px; cursor: pointer; }
+input { display: block; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px; border: 3px solid #5c1408; border-radius: 12px; background: #fff6e6; }
+:focus-visible { outline: 3px solid #5c1408; outline-offset: 2px; }
+.wait { width: 84px; height: 110px; margin: 26px auto 10px; border-radius: 42px 42px 12px 12px; background: #d91a2a; position: relative; animation: sway 1s ease-in-out infinite alternate; }
+.wait::after { content: ""; position: absolute; top: 100%; left: 31px; width: 22px; height: 46px; border-radius: 0 0 11px 11px; background: #ecd6a2; }
+.wait + p { text-align: center; padding-top: 48px; }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .wait { animation: none; } }
